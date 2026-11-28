@@ -1,0 +1,22 @@
+{
+  "manifest_version": 3,
+  "name": "Dose of Quotes",
+  "version": "1.0.0",
+  "description": "One quote, tuned to your mood — pick a mood, get a beautifully typeset line. No accounts, no feeds, no tracking.",
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Dose of Quotes",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "permissions": ["storage"],
+  "homepage_url": "https://github.com/manjayofficial01-ui/dose-of-quotes"
+}

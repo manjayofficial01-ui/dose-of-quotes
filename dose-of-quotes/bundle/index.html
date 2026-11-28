@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Dose of Quotes</title>
+    <link rel="stylesheet" href="./style.css" />
+    <script src="./app.js" type="module"></script>
+  </head>
+  <body>
+    <div id="app" data-screen="mood">
+      <header class="topbar">
+        <span class="wordmark">Dose of Quotes</span>
+        <button id="saved-btn" class="ghost saved-open" type="button" hidden>
+          <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+          <span id="saved-count">0</span>
+        </button>
+      </header>
+
+      <!-- ===== Mood screen ===== -->
+      <main id="screen-mood" class="screen" aria-label="Choose your mood">
+        <h1 class="ask">How are you feeling?</h1>
+        <div id="chips" class="chips" role="group" aria-label="Moods"></div>
+        <input id="custom-mood" class="custom" type="text" maxlength="90"
+               placeholder="Or type it — any words work"
+               aria-label="Describe your mood in your own words" autocomplete="off" />
+        <div class="dock">
+          <button id="dose-btn" class="primary" type="button" disabled>Get my dose</button>
+        </div>
+      </main>
+
+      <!-- ===== Dose screen ===== -->
+      <main id="screen-dose" class="screen" hidden>
+        <img id="dose-bg" class="dose-bg" alt="" hidden />
+        <div class="dose-veil" aria-hidden="true"></div>
+        <div class="dose-top">
+          <button id="back-btn" class="ghost" type="button" aria-label="Back to moods">‹ Moods</button>
+        </div>
+
+        <div id="dose-stage" class="dose-stage">
+          <div id="dose-loading" class="loading" role="status" aria-live="polite" aria-label="Choosing your quote" hidden>
+            <span class="ld"></span><span class="ld"></span><span class="ld"></span>
+          </div>
+          <figure id="quote-card" class="quote-card" hidden>
+            <figcaption class="lens">
+              <span id="lens-dot" class="dot-mark" aria-hidden="true"></span>
+              <span id="lens-label"></span>
+            </figcaption>
+            <blockquote id="quote-text" aria-live="polite"></blockquote>
+            <div class="byline">
+              <span id="portrait-box" class="portrait" aria-hidden="true">
+                <span id="portrait-mono" class="mono"></span>
+                <img id="portrait-img" class="pimg" alt="" hidden />
+              </span>
+              <p id="quote-author" class="author"></p>
+            </div>
+            <div id="translation-box" class="translation-box" hidden>
+              <p id="translation-lang" class="t-lang"></p>
+              <p id="quote-translation" class="translation"></p>
+            </div>
+            <div class="translate-row">
+              <span id="lang-picker" class="lang-picker" hidden>
+                <select id="lang-select" class="lang-select" aria-label="Language to translate into"></select>
+                <input id="lang-other" class="lang-other" type="text" placeholder="Language name…" maxlength="40" hidden aria-label="Language name" />
+              </span>
+              <button id="lang-change" class="translate" type="button" hidden>language</button>
+              <button id="translate-btn" class="translate" type="button">Translate</button>
+            </div>
+          </figure>
+        </div>
+
+        <div class="dose-bottom">
+          <p id="moment-line" class="moment"></p>
+          <div class="dose-actions">
+            <button id="heart-btn" class="heart" type="button" aria-pressed="false" aria-label="Save this quote">
+              <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+            </button>
+            <button id="another-btn" class="pill" type="button">Another dose</button>
+            <span aria-hidden="true"></span>
+          </div>
+          <p id="save-note" class="save-note" role="status"></p>
+        </div>
+      </main>
+
+      <!-- ===== Saved sheet ===== -->
+      <div id="saved-layer" class="saved-layer" hidden>
+        <div id="saved-backdrop" class="backdrop"></div>
+        <section class="sheet" role="dialog" aria-modal="true" aria-label="Saved quotes">
+          <header class="sheet-head">
+            <h2>Saved</h2>
+            <button id="saved-close" class="ghost" type="button">Done</button>
+          </header>
+          <ul id="saved-list" class="saved-list"></ul>
+          <p id="saved-empty" class="empty" hidden>Quotes you save while reading live here.</p>
+        </section>
+      </div>
+    </div>
+  </body>
+</html>

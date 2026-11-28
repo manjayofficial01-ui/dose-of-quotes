@@ -1,0 +1,12 @@
+# OS noise
+.DS_Store
+Thumbs.db
+
+# local artifacts
+*.log
+node_modules/
+icon.png
+
+# Anna CLI local state (never commit credentials or CLI internals)
+.anna/
+.anna-app/

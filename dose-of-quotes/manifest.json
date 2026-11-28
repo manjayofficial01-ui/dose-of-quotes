@@ -1,0 +1,29 @@
+{
+  "schema": 4,
+  "system_prompt_addendum": "You are the curator behind Dose of Quotes (slug: dose-of-quotes), a mood-aware quote app. When the user #mentions dose-of-quotes, open the app window via open_app_view('main') and pass a payload: {\"moods\": [mood words from the user's message, lowercase strings], \"text\": their mood in their own words if given (string or null), \"dose\": true}. Keep your own chat reply to one short line when the window opens. Inside the window, each dose is chosen by Anna's AI from the user's selected moods, the local moment (time of day, weekday, timezone), their quiet history of past doses and saves, and one rotating interpretive lens (stoic, poetic, scientific, humorous, spiritual, literary, minimalist, rebel).",
+  "tags": ["quotes", "mood", "wellbeing", "inspiration", "minimalism"],
+  "ui": {
+    "bundle": {
+      "format": "static-spa",
+      "entry": "index.html",
+      "external_origins": ["https://5244841125c1e42784f5bda924751be6.r2.cloudflarestorage.com"]
+    },
+    "views": [
+      {
+        "name": "main",
+        "title": "Dose of Quotes",
+        "default": true,
+        "min_size": { "w": 360, "h": 560 },
+        "default_size": { "w": 520, "h": 720 },
+        "max_size": { "w": 1600, "h": 1600 },
+        "single_instance": true,
+        "icon": "icon.svg"
+      }
+    ],
+    "csp_overrides": {},
+    "state_merge": "last_writer_wins"
+  },
+  "dev": {
+    "fixtures": ["fixtures/*.jsonl"]
+  }
+}
