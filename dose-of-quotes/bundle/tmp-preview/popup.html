@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="popup.css" />
+    <title>Dose of Quotes</title>
+  </head>
+  <body>
+    <div id="app" data-screen="mood">
+      <header class="topbar">
+        <span class="wordmark">Dose of Quotes</span>
+        <button id="saved-btn" class="saved-open" type="button" hidden aria-label="Saved quotes">
+          <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+          <span id="saved-count">0</span>
+        </button>
+      </header>
+
+      <main id="screen-mood" class="screen" aria-label="Choose your mood">
+        <h1 class="ask">How are you feeling?</h1>
+        <div id="chips" class="chips" role="group" aria-label="Moods"></div>
+        <input id="custom-mood" class="custom" type="text" maxlength="90"
+               placeholder="Or type it — any words work"
+               aria-label="Describe your mood in your own words" autocomplete="off" />
+        <p class="note">Curated quotes from the classic canon — works fully offline.</p>
+        <div class="dock">
+          <button id="dose-btn" class="primary" type="button" disabled>Get my dose</button>
+          <button id="float-btn" class="float-link" type="button" hidden>↗ Open as floating window</button>
+        </div>
+      </main>
+
+      <main id="screen-dose" class="screen" hidden>
+        <div class="dose-top">
+          <button id="back-btn" class="ghost" type="button" aria-label="Back to moods">‹ Moods</button>
+        </div>
+
+        <div id="dose-stage" class="dose-stage">
+          <figure id="quote-card" class="quote-card">
+            <figcaption class="lens">
+              <span id="lens-dot" class="dot-mark" aria-hidden="true"></span>
+              <span id="lens-label"></span>
+            </figcaption>
+            <blockquote id="quote-text" aria-live="polite"></blockquote>
+            <div class="byline">
+              <span id="portrait-box" class="portrait" aria-hidden="true">
+                <span id="portrait-mono" class="mono"></span>
+              </span>
+              <p id="quote-author" class="author"></p>
+            </div>
+          </figure>
+        </div>
+
+        <div class="dose-bottom">
+          <p id="moment-line" class="moment"></p>
+          <div class="dose-actions">
+            <button id="heart-btn" class="heart" type="button" aria-pressed="false" aria-label="Save this quote">
+              <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+            </button>
+            <button id="another-btn" class="pill" type="button">Another dose</button>
+            <span aria-hidden="true"></span>
+          </div>
+        </div>
+      </main>
+
+      <!-- Saved sheet -->
+      <div id="saved-layer" class="saved-layer" hidden>
+        <div id="saved-backdrop" class="backdrop"></div>
+        <section class="sheet" role="dialog" aria-modal="true" aria-label="Saved quotes">
+          <header class="sheet-head">
+            <h2>Saved</h2>
+            <button id="saved-close" class="ghost" type="button">Done</button>
+          </header>
+          <ul id="saved-list" class="saved-list"></ul>
+          <p id="saved-empty" class="empty" hidden>Quotes you save while reading live here.</p>
+        </section>
+      </div>
+    </div>
+    <script src="quotes.js"></script>
+    <script src="popup.js"></script>
+  </body>
+</html>

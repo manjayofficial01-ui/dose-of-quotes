@@ -6,10 +6,12 @@
   const { MOODS, VALENCE, LENS_LABEL, LENS_HUE, DECK } = window.DOQ;
 
   const HIST_CAP = 60;
+  const SEEN_CAP = 400;
   const KEY_HIST = "doq_history";
   const KEY_SAVED = "doq_saved";
+  const KEY_SEEN = "doq_seen";
 
-  const state = { history: [], saved: [] };
+  const state = { history: [], saved: [], seen: [] };
   let current = null;
   let lensBag = [];
   const selected = new Set();
@@ -74,16 +76,30 @@
     return v.filter((i) => i && typeof i.q === "string" && typeof i.a === "string").slice(0, 100);
   }
 
+  function sanitizeSeen(v) {
+    const keys = Array.isArray(v) ? v : (Array.isArray(v?.keys) ? v.keys : []);
+    const out = [];
+    for (const k of keys) {
+      if (typeof k === "string" && k.length > 0 && k.length <= 40) out.push(k);
+      if (out.length >= SEEN_CAP) break;
+    }
+    return out;
+  }
+
   async function loadState() {
     const h = sanitizeEntries((await store.get(KEY_HIST))?.entries);
     const s = sanitizeItems((await store.get(KEY_SAVED))?.items);
+    const sn = sanitizeSeen((await store.get(KEY_SEEN))?.keys);
     if (h.length) state.history = h;
     if (s.length) state.saved = s;
+    // migrate: seed the ledger from history so pre-ledger doses still count
+    state.seen = [...new Set([...sn, ...state.history.map((e) => norm(e.q))])].slice(-SEEN_CAP);
   }
 
   async function persist() {
     await store.set(KEY_HIST, { v: 1, entries: state.history });
     await store.set(KEY_SAVED, { v: 1, items: state.saved });
+    await store.set(KEY_SEEN, { v: 1, keys: state.seen });
   }
 
   /* ---------- rendering ---------- */
@@ -130,7 +146,7 @@
 
   function seenRecently(quote) {
     const k = norm(quote);
-    return state.history.some((e) => norm(e.q) === k);
+    return state.seen.includes(k) || state.history.some((e) => norm(e.q) === k);
   }
 
   function momentLine() {
@@ -171,6 +187,7 @@
     };
     state.history.push(entry);
     while (state.history.length > HIST_CAP) state.history.shift();
+    state.seen = [...new Set([...state.seen, norm(dose.quote)])].slice(-SEEN_CAP);
     persist();
 
     current = { ...dose, entry };
@@ -346,6 +363,28 @@
     await loadState();
     renderSavedBadge();
     refreshPrimary();
+    // floating window support (Chrome only — hidden elsewhere)
+    if (window.chrome && chrome.windows && chrome.windows.create) {
+      const fb = document.getElementById("float-btn");
+      if (fb) {
+        fb.hidden = false;
+        fb.addEventListener("click", async () => {
+          try {
+            const { doq_float_bounds: b } = await chrome.storage.local.get("doq_float_bounds");
+            const opts = {
+              url: "float.html",
+              type: "popup",
+              width: (b && b.width) || 400,
+              height: (b && b.height) || 640,
+            };
+            if (b && typeof b.left === "number") { opts.left = Math.round(b.left); opts.top = Math.round(b.top); }
+            await chrome.windows.create(opts);
+          } catch {
+            try { await chrome.windows.create({ url: "float.html", type: "popup" }); } catch { /* ignore */ }
+          }
+        });
+      }
+    }
   }
 
   main();

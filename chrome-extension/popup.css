@@ -141,6 +141,22 @@ button { font-family: var(--sans); cursor: pointer; }
 }
 .primary:hover:not(:disabled) { transform: translateY(-1px); }
 .primary:disabled { opacity: 0.35; }
+.float-link {
+  display: block;
+  margin: 10px auto 0;
+  background: none;
+  border: none;
+  color: var(--ink-2);
+  font-size: 0.75rem;
+  padding: 6px 10px;
+  min-height: 30px;
+  border-radius: 999px;
+  text-align: center;
+  transition: color 0.15s ease;
+}
+.float-link:hover { color: var(--ink); }
+body.floating .float-link { display: none; }
+body.floating { width: 100%; height: 100vh; }
 
 /* dose screen */
 .dose-top { flex: 0 0 auto; }

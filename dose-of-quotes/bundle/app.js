@@ -101,7 +101,35 @@ const DECK = [
   { q: "You have power over your mind — not outside events. Realize this, and you will find strength.", a: "Marcus Aurelius", v: "any", t: "morning", l: "stoic" },
   { q: "It is not the event, but our opinion about it, that upsets us.", a: "Epictetus", v: "any", t: "any", l: "stoic" },
   { q: "When you arise in the morning, think what a precious privilege it is to be alive.", a: "Marcus Aurelius", v: "any", t: "morning", l: "stoic" },
-  { q: "The soul becomes dyed with the color of its thoughts.", a: "Marcus Aurelius", v: "any", t: "any", l: "stoic" },
+    { q: "The soul becomes dyed with the color of its thoughts.", a: "Marcus Aurelius", v: "any", t: "any", l: "stoic" },
+
+    { q: "Know thyself.", a: "Inscription at Delphi", v: "any", t: "any", l: "stoic" },
+    { q: "The journey of a thousand miles begins with a single step.", a: "Lao Tzu", v: "high", t: "morning", l: "minimalist" },
+    { q: "That which does not kill us makes us stronger.", a: "Friedrich Nietzsche", v: "low", t: "any", l: "stoic" },
+    { q: "The mind is everything. What you think you become.", a: "Buddha", v: "seeking", t: "any", l: "spiritual" },
+    { q: "Peace comes from within. Do not seek it without.", a: "Buddha", v: "calm", t: "any", l: "spiritual" },
+    { q: "Turn your face to the sun and the shadows fall behind you.", a: "Maori proverb", v: "high", t: "any", l: "poetic" },
+    { q: "A smooth sea never made a skilled sailor.", a: "Proverb", v: "low", t: "any", l: "rebel" },
+    { q: "Little by little, one travels far.", a: "J.R.R. Tolkien", v: "seeking", t: "any", l: "poetic" },
+    { q: "All we have to decide is what to do with the time that is given us.", a: "J.R.R. Tolkien", v: "seeking", t: "any", l: "literary" },
+    { q: "It always seems impossible until it is done.", a: "Nelson Mandela", v: "high", t: "any", l: "rebel" },
+    { q: "The best time to plant a tree was twenty years ago. The second best time is now.", a: "Proverb", v: "high", t: "morning", l: "rebel" },
+    { q: "Every storm runs out of rain.", a: "Maya Angelou", v: "low", t: "any", l: "poetic" },
+    { q: "You are the sky. Everything else is just the weather.", a: "Pema Chödrön", v: "calm", t: "any", l: "spiritual" },
+    { q: "Do what you can, with what you have, where you are.", a: "Theodore Roosevelt", v: "high", t: "any", l: "minimalist" },
+    { q: "Believe you can and you're halfway there.", a: "Theodore Roosevelt", v: "high", t: "morning", l: "rebel" },
+    { q: "Keep your face always toward the sunshine, and shadows will fall behind you.", a: "Walt Whitman", v: "high", t: "morning", l: "poetic" },
+    { q: "Happiness is not something ready made. It comes from your own actions.", a: "Dalai Lama", v: "high", t: "any", l: "spiritual" },
+    { q: "Out of suffering have emerged the strongest souls.", a: "Kahlil Gibran", v: "low", t: "any", l: "poetic" },
+    { q: "The deeper that sorrow carves into your being, the more joy you can contain.", a: "Kahlil Gibran", v: "low", t: "any", l: "poetic" },
+    { q: "Tough times never last, but tough people do.", a: "Robert H. Schuller", v: "low", t: "any", l: "rebel" },
+    { q: "If you are going through hell, keep going.", a: "Winston Churchill", v: "low", t: "any", l: "rebel" },
+    { q: "Success is not final, failure is not fatal: it is the courage to continue that counts.", a: "Winston Churchill", v: "low", t: "any", l: "stoic" },
+    { q: "Optimism is the faith that leads to achievement. Nothing can be done without hope and confidence.", a: "Helen Keller", v: "high", t: "morning", l: "literary" },
+    { q: "We may encounter many defeats but we must not be defeated.", a: "Maya Angelou", v: "low", t: "any", l: "literary" },
+    { q: "Never confuse a single defeat with a final defeat.", a: "F. Scott Fitzgerald", v: "low", t: "any", l: "literary" },
+    { q: "Courage does not always roar. Sometimes courage is the quiet voice at the end of the day saying, I will try again tomorrow.", a: "Mary Anne Radmacher", v: "low", t: "evening", l: "literary" },
+    { q: "Alone we can do so little; together we can do so much.", a: "Helen Keller", v: "low", t: "any", l: "literary" },
 ];
 
 const CURATOR = [
@@ -119,15 +147,19 @@ const KEY_SAVED = "dose/saved";
 const KEY_PORT = "dose/portraits";
 const KEY_BG = "dose/backgrounds";
 const KEY_PREFS = "dose/prefs";
+const KEY_SEEN = "dose/seen";
 const LS_HIST = "doq/history";
 const LS_SAVED = "doq/saved";
 const LS_PORT = "doq/portraits";
 const LS_BG = "doq/backgrounds";
 const LS_PREFS = "doq/prefs";
+const LS_SEEN = "doq/seen";
 const HIST_CAP = 60;
 const SAVED_CAP = 100;
 const PORTRAIT_CAP = 40;
 const BG_CAP = 48;
+const SEEN_CAP = 400;
+const RECENT_BRIEF = 12; // entries passed to the AI as do-not-repeat
 const AI_TIMEOUT = 20000; // app-side bound on a single llm.complete
 
 const LOW_RX = /\b(sad|down|low|blue|tired|exhaust|drain|anxi|panic|scare|afraid|fear|worry|worr|stress|overwhelm|lonely|alone|lost|broken|heavy|hurt|numb|cry|cried|grief|grieving|dread|hopeless)\b/i;
@@ -137,7 +169,7 @@ const HIGH_RX = /\b(happy|joy|joyful|excit|grateful|thankful|love|loved|proud|am
    State
    ============================================================ */
 
-const state = { history: [], saved: [], portraits: {}, backgrounds: {}, prefs: {} }; // durable
+const state = { history: [], saved: [], portraits: {}, backgrounds: {}, prefs: {}, seen: [] }; // durable
 let anna = null;                            // host runtime; null = standalone
 let connected = false;
 let hostThemeSet = false;
@@ -199,10 +231,10 @@ function nextLens() {
   return lensBag.pop();
 }
 
-function seenRecently(quote) {
-  const k = norm(quote);
-  return state.history.some((e) => norm(e.q) === k);
-}
+  function seenRecently(quote) {
+    const k = norm(quote);
+    return state.seen.includes(k) || state.history.some((e) => norm(e.q) === k);
+  }
 
 /* ============================================================
    Storage — APS app scope is truth, localStorage is a mirror
@@ -301,17 +333,31 @@ function sanitizePrefs(v) {
   return key ? { lang: { key, name } } : {};
 }
 
+function sanitizeSeen(v) {
+  const keys = Array.isArray(v) ? v : (Array.isArray(v?.keys) ? v.keys : []);
+  const out = [];
+  for (const k of keys) {
+    if (typeof k === "string" && k.length > 0 && k.length <= 40) out.push(k);
+    if (out.length >= SEEN_CAP) break;
+  }
+  return out;
+}
+
 function readMirror() {
   const h = sanitizeEntries(mirrorGet(LS_HIST)?.entries);
   const s = sanitizeItems(mirrorGet(LS_SAVED)?.items);
   const p = sanitizePortraits(mirrorGet(LS_PORT)?.map);
   const b = sanitizeBackgrounds(mirrorGet(LS_BG)?.map);
   const pr = sanitizePrefs(mirrorGet(LS_PREFS));
+  const sn = sanitizeSeen(mirrorGet(LS_SEEN)?.keys);
   if (h.length) state.history = h;
   if (s.length) state.saved = s;
   if (Object.keys(p).length) state.portraits = p;
   if (Object.keys(b).length) state.backgrounds = b;
   if (pr.lang) state.prefs = pr;
+  if (sn.length) state.seen = sn;
+  // migrate: seed the ledger from history so pre-ledger doses still count
+  state.seen = [...new Set([...state.seen, ...state.history.map((e) => norm(e.q))])].slice(-SEEN_CAP);
 }
 
 // Debounced write-through for routine updates (history logging).
@@ -323,11 +369,13 @@ function persistSoon() {
     mirrorSet(LS_PORT, { v: 1, map: state.portraits });
     mirrorSet(LS_BG, { v: 1, map: state.backgrounds });
     mirrorSet(LS_PREFS, state.prefs);
+    mirrorSet(LS_SEEN, { v: 1, keys: state.seen });
     apsSet(KEY_HIST, { v: 1, entries: state.history });
     apsSet(KEY_SAVED, { v: 1, items: state.saved });
     apsSet(KEY_PORT, { v: 1, map: state.portraits });
     apsSet(KEY_BG, { v: 1, map: state.backgrounds });
     apsSet(KEY_PREFS, state.prefs);
+    apsSet(KEY_SEEN, { v: 1, keys: state.seen });
   }, 250);
 }
 
@@ -339,12 +387,14 @@ addEventListener("pagehide", () => {
   mirrorSet(LS_PORT, { v: 1, map: state.portraits });
   mirrorSet(LS_BG, { v: 1, map: state.backgrounds });
   mirrorSet(LS_PREFS, state.prefs);
+  mirrorSet(LS_SEEN, { v: 1, keys: state.seen });
   if (connected) {
     apsSet(KEY_HIST, { v: 1, entries: state.history });
     apsSet(KEY_SAVED, { v: 1, items: state.saved });
     apsSet(KEY_PORT, { v: 1, map: state.portraits });
     apsSet(KEY_BG, { v: 1, map: state.backgrounds });
     apsSet(KEY_PREFS, state.prefs);
+    apsSet(KEY_SEEN, { v: 1, keys: state.seen });
   }
 });
 
@@ -355,12 +405,14 @@ async function commitNow() {
   const m3 = mirrorSet(LS_PORT, { v: 1, map: state.portraits });
   const m4 = mirrorSet(LS_BG, { v: 1, map: state.backgrounds });
   const m5 = mirrorSet(LS_PREFS, state.prefs);
-  const mirrored = m1 && m2 && m3 && m4 && m5;
+  const m6 = mirrorSet(LS_SEEN, { v: 1, keys: state.seen });
+  const mirrored = m1 && m2 && m3 && m4 && m5 && m6;
   const durable = (await apsSet(KEY_HIST, { v: 1, entries: state.history }))
     && (await apsSet(KEY_SAVED, { v: 1, items: state.saved }))
     && (await apsSet(KEY_PORT, { v: 1, map: state.portraits }))
     && (await apsSet(KEY_BG, { v: 1, map: state.backgrounds }))
-    && (await apsSet(KEY_PREFS, state.prefs));
+    && (await apsSet(KEY_PREFS, state.prefs))
+    && (await apsSet(KEY_SEEN, { v: 1, keys: state.seen }));
   return { durable, mirrored };
 }
 
@@ -372,6 +424,7 @@ async function hydrate() {
   const p = sanitizePortraits((await apsGet(KEY_PORT))?.map);
   const b = sanitizeBackgrounds((await apsGet(KEY_BG))?.map);
   const pr = sanitizePrefs(await apsGet(KEY_PREFS));
+  const sn = sanitizeSeen((await apsGet(KEY_SEEN))?.keys);
   // Merge APS (truth) into live state instead of overwriting it — mutations
   // made while this fetch was in flight must not be silently reverted.
   if (h.length) {
@@ -389,11 +442,15 @@ async function hydrate() {
   if (Object.keys(p).length) state.portraits = { ...state.portraits, ...p };
   if (Object.keys(b).length) state.backgrounds = { ...state.backgrounds, ...b };
   if (pr.lang) state.prefs = { ...state.prefs, ...pr };
+  if (sn.length) state.seen = [...new Set([...sn, ...state.seen])].slice(-SEEN_CAP);
+  // migrate: the seen-ledger must always cover the history's quotes
+  state.seen = [...new Set([...state.seen, ...state.history.map((e) => norm(e.q))])].slice(-SEEN_CAP);
   mirrorSet(LS_HIST, { v: 1, entries: state.history });
   mirrorSet(LS_SAVED, { v: 1, items: state.saved });
   mirrorSet(LS_PORT, { v: 1, map: state.portraits });
   mirrorSet(LS_BG, { v: 1, map: state.backgrounds });
   mirrorSet(LS_PREFS, state.prefs);
+  mirrorSet(LS_SEEN, { v: 1, keys: state.seen });
   renderSavedBadge();
   renderSavedSheet();
 }
@@ -451,7 +508,7 @@ function patternSummary() {
 }
 
 function recentClips() {
-  return state.history.slice(-8).map((e) => clip(e.q, 7));
+  return state.history.slice(-RECENT_BRIEF).map((e) => clip(e.q, 7));
 }
 
 /* ============================================================
@@ -629,6 +686,7 @@ function renderDose(dose) {
   };
   state.history.push(entry);
   while (state.history.length > HIST_CAP) state.history.shift();
+  state.seen = [...new Set([...state.seen, norm(dose.quote)])].slice(-SEEN_CAP);
   persistSoon();
 
   current = { ...dose, entry };
