@@ -18,5 +18,7 @@
 | APP-014 | UX round: unified left axis (optical hangs), centered quote, translation feature; cut 0.2.0/0.2.1 | build | P1 | done-verified | Axis computed-equal in production; quote centered; translate toggle + guards verified; versions cut private | production window + screenshots |
 | APP-015 | App icon: user-supplied logo.png bundled + listing Logo URL set; icon.svg matched | build | P1 | done-verified | Launcher tile + listing render the marks | launcher screenshot |
 | APP-016 | Any-language translation: on-demand picker (34 langs + Other… free text), chosen language pinned top + persisted, per-language cache; cut 0.3.0/0.3.1 | build | P1 | done-verified | Picker on demand ✔; pinned-top + remembered across doses ✔; full UI flow with fixture ✔; live AI pending quota | harness + production window |
+| APP-017 | Chrome extension (MV3): offline mood-aware deck, same design system, popup 380×560, icons 16/48/128, storage-local history + saves | build | P1 | done-verified | Manifest valid (storage-only permission, no remote code); popup render-tested dark+light; mood→quote→save flow works | harness render + screenshots |
+| APP-018 | GitHub publish (repo: manjayofficial01-ui/dose-of-quotes) + Homepage URL integrated in Anna listing | release | P1 | done-verified | Repo pushed (main); listing Homepage URL persists across reload | git log + listing reload round-trip |
 
 Non-built (deliberate): sharing, categories, notifications, image export, chat artifacts — see CONCEPT.md non-goals.
