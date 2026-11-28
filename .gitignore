@@ -10,3 +10,7 @@ icon.png
 # Anna CLI local state (never commit credentials or CLI internals)
 .anna/
 .anna-app/
+
+# dev render-test staging (never ship)
+dose-of-quotes/bundle/tmp-preview/
+dose-of-quotes/bundle/tmp-*.html
