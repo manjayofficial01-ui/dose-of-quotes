@@ -1144,6 +1144,7 @@ async function translateInto(lang) {
     return true;
   } catch {
     flashNote("Translation unavailable right now");
+    el.translateBtn.textContent = "Translate"; // never leave the button stuck in Translating…
     return false;
   } finally {
     el.translateBtn.disabled = false;
