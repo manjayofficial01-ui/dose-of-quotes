@@ -71,5 +71,8 @@ validation evidence (with production screenshots), roadmap.
 
 ## Status
 
-- Anna app: **v0.3.2** (installed; unpublished — store review pending)
-- Chrome extension: **1.0.0** (load unpacked)
+- Anna app: **v0.3.5** — submitted for review (publishes on approval); installed privately in the dashboard
+- Chrome extension: **v1.2.0** — load unpacked
+  - 1.2.0: no-repeat ledger (400 seen quotes, auto-migrated), deck expanded to 69 curated lines
+  - 1.1.0: floating window with remembered size/position
+  - 1.0.0: initial release
